@@ -88,6 +88,43 @@ Both losses are computed **every 4 steps** on a **subsample of 4 examples per ba
 
 ---
 
+## Pretrained checkpoints
+
+All checkpoints are hosted publicly on Hugging Face at
+**[andrewkang12345/poly_any2any_checkpoints](https://huggingface.co/andrewkang12345/poly_any2any_checkpoints)**.
+
+| File | Size | Description |
+|------|------|-------------|
+| [`p1m_polyone1m_mlm_pretrain_latest.pt`](https://huggingface.co/andrewkang12345/poly_any2any_checkpoints/resolve/main/p1m_polyone1m_mlm_pretrain_latest.pt) | 1.4 GB | P1M backbone pretrained with BERT-style MLM on polyOne 1M (legacy backbone — used by ablation D) |
+| [`p1m_t5span_pretrain_e2_best.pt`](https://huggingface.co/andrewkang12345/poly_any2any_checkpoints/resolve/main/p1m_t5span_pretrain_e2_best.pt) | 1.8 GB | P1M backbone pretrained with T5 span infilling on pi1m (2 epochs). Recommended starting point. |
+| [`any2any_D_orig_best.pt`](https://huggingface.co/andrewkang12345/poly_any2any_checkpoints/resolve/main/any2any_D_orig_best.pt) | 1.4 GB | Any2any ablation D fine-tuned on polyOne 5M from the legacy MLM backbone. Best val/loss ≈ 0.31 |
+| [`any2any_D_t5pretrain_best.pt`](https://huggingface.co/andrewkang12345/poly_any2any_checkpoints/resolve/main/any2any_D_t5pretrain_best.pt) | 1.4 GB | Any2any ablation D fine-tuned from the T5-pretrained backbone with random per-region masking for PARTIAL_TO_STRUCT and `noise_density=Uniform[0.7,1.0]` for PROP_TO_STRUCT. Best val/loss ≈ 0.34. **Recommended for inference.** |
+
+Quick download:
+
+```bash
+# via huggingface_hub (already a project dep)
+python -c "
+from huggingface_hub import hf_hub_download
+path = hf_hub_download(
+    repo_id='andrewkang12345/poly_any2any_checkpoints',
+    filename='any2any_D_t5pretrain_best.pt',
+    cache_dir='./ckpts',
+)
+print(path)
+"
+
+# or just curl
+curl -L -o any2any_D_t5pretrain_best.pt \
+  https://huggingface.co/andrewkang12345/poly_any2any_checkpoints/resolve/main/any2any_D_t5pretrain_best.pt
+```
+
+To launch the webapp on the recommended checkpoint:
+```bash
+POLY_ANY2ANY_CHECKPOINT=./ckpts/any2any_D_t5pretrain_best.pt \
+PORT=7860 python shared/serve_shared_webapp.py
+```
+
 ## Performance
 
 ### Pretraining (T5 span infilling on pi1m, 2 epochs, 2× V100-32GB)
