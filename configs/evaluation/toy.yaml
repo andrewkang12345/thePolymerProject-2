@@ -1,0 +1,23 @@
+benchmarks:
+  - forward_prediction
+  - missing_modality_completion
+  - translation
+  - inverse_design
+metrics:
+  continuous:
+    - mae
+    - rmse
+    - r2
+  categorical:
+    - auroc
+    - f1
+    - accuracy
+  generation:
+    - validity
+    - uniqueness
+    - novelty
+    - nearest_neighbor_distance
+outputs:
+  directory: ${hydra:runtime.cwd}/outputs/eval
+  write_predictions: true
+

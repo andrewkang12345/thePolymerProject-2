@@ -1,0 +1,55 @@
+# Bytecode / packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Data, caches, and large artifacts (must NOT be in git)
+data/raw/
+data/processed/
+cache/
+shared/cache/
+shared/hf_cache/
+shared/outputs/
+unshared/outputs/
+unshared/cache_smoke/
+outputs/
+
+# Checkpoints (typically 100MB–2GB each)
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+
+# Wandb runs
+wandb/
+**/wandb/
+
+# Slurm job output
+slurm-*.out
+*.slurm.out
+
+# Local IDE / scratch
+.tmp/
+tmp/
+scratch/
+
+# Secrets
+.env
+*.key

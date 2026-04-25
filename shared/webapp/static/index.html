@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Poly Shared Any-to-Any</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20260413c" />
+  </head>
+  <body>
+    <main class="workspace">
+      <section class="input-pane" aria-labelledby="task-title">
+        <div class="topline">
+          <div>
+            <p>Shared PolyOne 5M checkpoint</p>
+            <h1 id="task-title">Polymer model console</h1>
+          </div>
+          <img
+            alt="Laboratory glassware"
+            src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=900&q=80"
+          />
+        </div>
+
+        <form id="predict-form" class="form-grid">
+          <label>
+            Model
+            <select id="model-id" name="model_id"></select>
+          </label>
+
+          <label>
+            Task
+            <select id="task-type" name="task_type"></select>
+          </label>
+
+          <p id="model-note" class="meta-note"></p>
+
+          <label class="structure-field">
+            pSMILES
+            <textarea id="psmiles" rows="4" spellcheck="false">[*]CC([*])C</textarea>
+          </label>
+
+          <label class="structure-field">
+            pSELFIES
+            <textarea id="pselfies" rows="4" spellcheck="false"></textarea>
+          </label>
+
+          <fieldset class="requested-field">
+            <legend>Properties to predict</legend>
+            <div id="requested-properties" class="property-choice-grid"></div>
+          </fieldset>
+
+          <label class="target-field hidden" aria-hidden="true">
+            Translation target
+            <select id="target-representation" tabindex="-1">
+              <option value="pselfies">pSELFIES</option>
+              <option value="psmiles">pSMILES</option>
+            </select>
+          </label>
+
+          <div class="properties-field">
+            <div class="row-title">
+              <span>Input properties</span>
+              <button id="add-property" type="button">Add</button>
+            </div>
+            <div id="properties"></div>
+          </div>
+
+          <button id="run-button" type="submit">Run model</button>
+        </form>
+      </section>
+
+      <section class="output-pane" aria-live="polite">
+        <h2>Result</h2>
+        <div id="status">Ready</div>
+        <div id="graphs"></div>
+        <div id="summary"></div>
+        <pre id="raw-output"></pre>
+      </section>
+    </main>
+    <script src="/static/app.js?v=20260413c"></script>
+  </body>
+</html>

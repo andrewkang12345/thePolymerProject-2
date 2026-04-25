@@ -1,0 +1,3 @@
+{"id":"omg-1","polymer_name":"Poly(ether-imide)","psmiles":"*CCO*","pselfies":"[STAR]CCO[STAR]","architecture":"random_copolymer","monomer_names":["ether","imide"],"Tg":184.2,"conductivity":1.2e-08,"route":"step-growth","processing_method":"solution_cast","measurement":"experimental","method":"literature","description":"Curated OMG example","year":2022}
+{"id":"omg-2","polymer_name":"Poly(ester)","psmiles":"*CCC*","pselfies":"[STAR]CCC[STAR]","architecture":"homopolymer","monomer_names":["ester"],"Tg":65.0,"conductivity":3.1e-09,"route":"condensation","processing_method":"melt_press","measurement":"experimental","method":"literature","description":"Second OMG example","year":2021}
+

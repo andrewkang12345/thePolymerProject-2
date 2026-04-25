@@ -1,0 +1,3 @@
+{"id":"top-1","polymer_name":"ToPoRg-A","psmiles":"*CCO*","architecture":"block_copolymer","sequence_length":12,"route":"ring-opening","processing_method":"cast","monomer_names":["lactone"],"description":"Topology record","year":2020}
+{"id":"top-2","polymer_name":"ToPoRg-B","psmiles":"*CCN*","architecture":"random_copolymer","sequence_length":18,"route":"step-growth","processing_method":"extrusion","monomer_names":["amide"],"description":"Second topology record","year":2019}
+

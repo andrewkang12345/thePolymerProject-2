@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Poly Any-to-Any</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="workspace">
+      <section class="tool-panel" aria-labelledby="task-title">
+        <div class="mast">
+          <div>
+            <p class="eyebrow">PolyOne 1M checkpoint</p>
+            <h1 id="task-title">Polymer model console</h1>
+          </div>
+          <img
+            class="lab-image"
+            alt="Laboratory glassware"
+            src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=900&q=80"
+          />
+        </div>
+
+        <form id="predict-form" class="form-grid">
+          <label>
+            Task
+            <select id="task-type" name="task_type">
+              <option value="STRUCT_TO_PROP">Structure to property</option>
+              <option value="PROP_TO_STRUCT">Property to structure</option>
+              <option value="REP_TRANSLATE">Representation translation</option>
+            </select>
+          </label>
+
+          <label class="structure-field">
+            pSMILES
+            <textarea id="psmiles" rows="4" spellcheck="false">[*]CC([*])C</textarea>
+          </label>
+
+          <label class="structure-field">
+            pSELFIES
+            <textarea id="pselfies" rows="4" spellcheck="false"></textarea>
+          </label>
+
+          <label class="translate-field">
+            Target representation
+            <select id="target-representation">
+              <option value="pselfies">pSELFIES</option>
+              <option value="psmiles">pSMILES</option>
+            </select>
+          </label>
+
+          <label class="property-request-field wide">
+            Requested property names
+            <input id="requested-properties" value="Tg, YM, rho, Egc" />
+          </label>
+
+          <div class="property-input-field wide">
+            <div class="row-head">
+              <span>Property inputs</span>
+              <button id="add-property" type="button">Add property</button>
+            </div>
+            <div id="property-list" class="property-list"></div>
+          </div>
+
+          <button class="run-button" type="submit">Run model</button>
+        </form>
+      </section>
+
+      <section class="result-panel" aria-live="polite">
+        <div class="status-row">
+          <span id="status">Ready</span>
+          <span id="device"></span>
+        </div>
+        <div id="summary" class="summary"></div>
+        <pre id="raw-output"></pre>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

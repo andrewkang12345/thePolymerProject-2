@@ -1,0 +1,22 @@
+batch_size: 4
+eval_batch_size: 4
+num_workers: 0
+precision: bf16-mixed
+max_epochs: 1
+gradient_clip_val: 1.0
+log_every_n_steps: 1
+optimizer:
+  name: adamw
+  lr: 1.0e-4
+  weight_decay: 0.01
+scheduler:
+  name: linear_with_warmup
+  warmup_ratio: 0.05
+loss_weights:
+  sequence: 1.0
+  regression: 1.0
+  classification: 1.0
+  retrieval: 0.0
+  plausibility: 0.0
+  uncertainty: 0.0
+

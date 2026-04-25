@@ -1,0 +1,13 @@
+task_mixture:
+  rep_translate: 1.0
+masking:
+  modality_dropout: 0.0
+  property_slot_dropout: 0.0
+  structure_field_dropout: 0.0
+  process_dropout: 0.0
+  text_dropout: 0.0
+targets:
+  canonical_structure: pselfies
+  emit_auxiliary_only_when_requested: true
+  emit_requested_missing_only: true
+

@@ -1,0 +1,3 @@
+{"id":"pmx-1","polymer_name":"PMX-1","psmiles":"*CCN*","architecture":"homopolymer","mn":54000,"dispersity":1.8,"route":"free-radical","monomer_names":["acrylate"],"description":"Descriptor record","method":"descriptor","year":2021}
+{"id":"pmx-2","polymer_name":"PMX-2","psmiles":"*CCO*","architecture":"block_copolymer","mn":62000,"dispersity":2.2,"route":"controlled","monomer_names":["styrene"],"description":"Second descriptor record","method":"descriptor","year":2020}
+

@@ -1,0 +1,543 @@
+Poly Any-to-Any Shared Model Architecture and Training Notes
+============================================================
+
+Generated: 2026-04-13
+Codebase: /mnt/data/poly_any2any
+Reference pretraining codebase: /mnt/data/p1m_pretrain_experiments
+
+
+1. What Model Is Being Used
+---------------------------
+
+The current "shared" any-to-any model is implemented primarily in:
+
+  /mnt/data/poly_any2any/shared/shared_model.py
+
+The current cached 5M training entrypoint is:
+
+  /mnt/data/poly_any2any/shared/train_polyone_5m_cached_shared.py
+
+The webapp serves the old usable checkpoint until the new cached 5M run finishes:
+
+  /mnt/data/poly_any2any/shared/serve_shared_webapp.py
+
+The model is a shared encoder/fusion + task-specific output model:
+
+  - Structures are encoded with the same P1M dual-tokenizer backbone used in
+    /mnt/data/p1m_pretrain_experiments.
+  - Property inputs are encoded as learned property tokens.
+  - A task token tells the model which direction to solve.
+  - Structure tokens, property tokens, and task token are fused by a shared
+    Transformer encoder.
+  - Structure-to-property uses a scalar property prediction head.
+  - Property-to-structure uses the P1M autoregressive translation decoder.
+  - Representation translation code still exists in the model for compatibility,
+    but the current no-rep-translate training run does not sample it.
+
+
+2. High-Level Figure
+--------------------
+
+The intended shared architecture is:
+
+                         +------------------------+
+                         |      Task request      |
+                         | STRUCT_TO_PROP or      |
+                         | PROP_TO_STRUCT         |
+                         +-----------+------------+
+                                     |
+                                     v
+                              +-------------+
+                              | Task token  |
+                              +------+------+
+                                     |
+        +----------------------------+-----------------------------+
+        |                                                          |
+        v                                                          v
++----------------------+                              +----------------------+
+| Structure input      |                              | Property inputs      |
+| pSMILES / pSELFIES   |                              | name + value + mask  |
++----------+-----------+                              +----------+-----------+
+           |                                                     |
+           v                                                     v
++----------------------+                              +----------------------+
+| P1M dual tokenizer   |                              | Property name hash   |
+| + P1M encoder        |                              | embedding + numeric  |
+|                      |                              | feature projection   |
++----------+-----------+                              +----------+-----------+
+           |                                                     |
+           +--------------------------+--------------------------+
+                                      |
+                                      v
+                         +-------------------------+
+                         | Shared memory sequence  |
+                         | [task, structure toks,  |
+                         |  property toks]         |
+                         +-----------+-------------+
+                                     |
+                                     v
+                         +-------------------------+
+                         | Shared fusion encoder   |
+                         | TransformerEncoder      |
+                         | currently 2 layers      |
+                         +-----------+-------------+
+                                     |
+                  +------------------+------------------+
+                  |                                     |
+                  v                                     v
+        STRUCT_TO_PROP                         PROP_TO_STRUCT
+   +---------------------+              +--------------------------+
+   | masked mean pooling |              | P1M translation decoder  |
+   | + property head     |              | autoregressive pSELFIES  |
+   +----------+----------+              +-------------+------------+
+              |                                       |
+              v                                       v
+       property values                         generated structure
+       e.g. Tg, YM, rho                        pSELFIES -> RDKit visual
+
+
+3. Structure Encoding
+---------------------
+
+Structures use the P1M dual tokenizer bundle:
+
+  DualTokenizerBundle.load(..., use_original_deepchem=True)
+
+The two structure languages are:
+
+  - pSMILES: DeepChem-style tokenizer path
+  - pSELFIES: SELFIES-token path from the P1M implementation
+
+The any-to-any model calls the P1M ContinuationModel encoder:
+
+  continuation.encode(input_ids, attention_mask, language_ids)
+
+That produces a sequence of structure hidden states. These are not collapsed
+immediately. They are inserted into the shared memory sequence and fused with
+task and property tokens.
+
+In the cached 5M run, structure tokenization is precomputed into tensors:
+
+  structure_input_ids
+  structure_attention_mask
+  structure_language_ids
+
+This avoids doing Python object normalization and tokenizer work in the hot
+training loop.
+
+
+4. Property Encoding
+--------------------
+
+Properties are not discretized into text tokens. They are encoded as learned
+property tokens built from:
+
+  - property_name_embedding(hash(property_name))
+  - projected numeric/categorical feature vector
+  - modality embedding saying "this is a property token"
+
+The feature vector currently has four entries:
+
+  [ scaled_numeric_value,
+    has_numeric_value_flag,
+    categorical_bucket,
+    missing_value_flag ]
+
+Numeric values use the same scaled form used elsewhere in the any-to-any code:
+
+  scaled_numeric = sign(x) * log1p(abs(x))
+
+For structure-to-property:
+
+  - the input side uses structure tokens
+  - the target side is the real property value
+  - the property head predicts the scaled numeric value for each requested
+    property name
+
+For property-to-structure:
+
+  - the input side uses property tokens
+  - the target side is pSELFIES
+  - property dropout can mask some property tokens during training
+
+The important design choice is that property names are learned identifiers plus
+numeric features, not literal strings appended into a prompt.
+
+
+5. What Is Shared Between Struct-to-Prop and Prop-to-Struct
+----------------------------------------------------------
+
+The following components are shared:
+
+  - P1M structure encoder
+  - property name embeddings
+  - property numeric feature projection
+  - task embeddings
+  - modality embeddings
+  - input memory layer norm
+  - shared fusion Transformer encoder
+  - fused pooled representation
+
+The following components are task-specific:
+
+  - structure-to-property scalar regression head
+  - property-to-structure autoregressive decoder loss
+  - generated output decoding path
+
+Figure:
+
+             shared parameters
+  +--------------------------------------+
+  | P1M encoder                          |
+  | property token encoder               |
+  | task/modality embeddings             |
+  | fusion Transformer                   |
+  +------------------+-------------------+
+                     |
+      +--------------+--------------+
+      |                             |
+      v                             v
+  property head               structure decoder
+  STRUCT_TO_PROP              PROP_TO_STRUCT
+
+
+6. Encoder-Decoder Behavior
+---------------------------
+
+This is an encoder-decoder model for property-to-structure:
+
+  Encoder side:
+    task token + property tokens, optionally structure tokens for tasks that
+    have structure input, are fused into shared memory.
+
+  Decoder side:
+    the P1M autoregressive translation decoder cross-attends to that shared
+    memory and emits pSELFIES tokens.
+
+For structure-to-property, the decoder is not used. The fused encoder memory is
+pooled, then a scalar head predicts each requested property.
+
+So the system is not a single pure text-to-text encoder-decoder for all tasks.
+It is a shared multimodal encoder/fusion model with:
+
+  - a regression head for property outputs
+  - an autoregressive decoder for structure outputs
+
+This is intentional because property regression is better represented as
+numeric prediction than as fragile text generation, while molecular structure
+is naturally represented as a generated token sequence.
+
+
+7. Comparison to /mnt/data/p1m_pretrain_experiments
+--------------------------------------------------
+
+The P1M pretraining model in /mnt/data/p1m_pretrain_experiments is a
+structure-only continuation model. It trains the structure encoder/decoder with
+three losses:
+
+  1. MLM loss:
+     masked language modeling over molecular/polymer structure tokens.
+
+  2. View-invariance loss:
+     InfoNCE contrastive objective between two views of the same polymer.
+
+  3. Translation loss:
+     autoregressive translation between paired structure representations,
+     especially pSMILES and pSELFIES in the current PolyOne runs.
+
+P1M figure:
+
+       pSMILES / pSELFIES tokens
+                 |
+                 v
+       +----------------------+
+       | P1M dual-language    |
+       | encoder/backbone     |
+       +-----+----------+-----+
+             |          |
+             |          +------------------+
+             |                             |
+             v                             v
+       MLM token head             translation decoder
+             |                             |
+             v                             v
+       masked token CE             pSMILES <-> pSELFIES CE
+
+       plus:
+
+       view 1 pooled embedding ----+
+                                   +--> InfoNCE view loss
+       view 2 pooled embedding ----+
+
+The any-to-any model reuses that P1M structure backbone and decoder, but adds
+property conditioning and property prediction:
+
+  P1M:
+    structure -> structure representation learning
+    structure -> structure translation
+
+  Poly Any2Any:
+    structure + properties + task token -> shared memory
+    shared memory -> property prediction
+    shared memory -> generated pSELFIES
+
+The key adaptation is that any-to-any does not treat properties as text. It
+turns them into learned property tokens and inserts them into the same memory
+space as structure tokens.
+
+
+8. Current Training Setup
+-------------------------
+
+Current intended run:
+
+  run name:
+    polyany2any_shared_polyone5m_cached_dualinput_epoch2_ddp_4gpu_bs128
+
+  dataset:
+    5,000,000-record subset of PolyOne 100M
+
+  GPUs:
+    4 GPUs via torch DistributedDataParallel/NCCL
+
+  local batch:
+    128 examples per GPU
+
+  effective global batch:
+    128 * 4 = 512 examples
+
+  epoch/step plan:
+    resume from the cached bs128 checkpoint at step 9,500
+    run one additional pass over the 5M cached tensors
+    ceil(5,000,000 / 512) = 9,766 steps per pass
+    target end step for the second pass: 19,266
+
+  evaluation:
+    every 500 steps and at final step
+
+  checkpointing:
+    latest.pt every 500 steps/final
+    best.pt when validation loss improves
+
+  training objectives in the cached run:
+    - STRUCT_TO_PROP property MSE on scaled numeric values
+    - PROP_TO_STRUCT autoregressive pSELFIES token cross entropy
+    - PARTIAL_TO_STRUCT autoregressive pSELFIES token cross entropy
+    - no representation-translation task sampling in this run
+
+  task mix in the current cached trainer:
+    - 50% STRUCT_TO_PROP
+    - 25% PROP_TO_STRUCT
+    - 25% PARTIAL_TO_STRUCT
+
+  property dropout:
+    0.15 for structure-generation rows
+
+  partial-structure corruption:
+    0.15 token masking on the pSMILES structure input for PARTIAL_TO_STRUCT rows
+
+Dual-input structure generation:
+
+  The original cached run trained only two directions:
+
+    STRUCT_TO_PROP:
+      structure -> properties
+
+    PROP_TO_STRUCT:
+      properties -> structure
+
+  The current cached epoch-2 run adds a third task:
+
+    PARTIAL_TO_STRUCT:
+      partial structure + properties -> structure
+
+  This is the dual-input structure-generation path. It conditions the decoder on
+  both:
+
+    - property tokens
+    - a partially masked structure input
+
+  and trains the model to generate the full target pSELFIES sequence.
+
+  Operationally:
+
+    - PROP_TO_STRUCT still means properties only, with no structure input
+    - PARTIAL_TO_STRUCT means partial structure plus properties
+    - both PROP_TO_STRUCT and PARTIAL_TO_STRUCT optimize the same
+      autoregressive structure-decoder loss
+
+  The partial structure is currently formed by token-level masking of the
+  cached pSMILES input. This lets the shared memory contain both structural
+  context and property context before decoding the final polymer structure.
+
+
+9. Performance So Far
+---------------------
+
+P1M 1M pretraining reference checkpoint:
+
+  /mnt/data/p1m_pretrain_experiments/outputs/
+    polyone1m_dual_correctdeepchem_deep_selfiesmlm_vw1_tw1/summary.json
+
+Reported best combined validation metrics:
+
+  val_mlm_loss:                  0.7486
+  val_view_loss:                 0.0170
+  val_translation_loss:          0.7641
+  val_view_top1:                 0.9993
+  val_translation_token_accuracy: 0.7497
+  val_combined_loss:             1.5298
+
+P1M 100M pretraining reference run:
+
+  /mnt/data/p1m_pretrain_experiments/outputs/
+    polyone100m_dual_correctdeepchem_deep_selfiesmlm_vw1_tw1/
+
+That run had reached about 5% in the log that was inspected, with training
+losses already much lower than the early warmup values. It is a structure-only
+pretraining run, so its numbers are not directly comparable to any-to-any
+property/structure conditional training.
+
+Current any-to-any cached 5M run:
+
+  tmux session:
+    poly_any2any_cached_5m
+
+  current phase when this note was written:
+    building tensor cache, not yet training
+
+  observed cache progress:
+    about 3.11M / 5.00M records
+    about 62%
+    elapsed about 1h39m
+    recent throughput about 570 examples/s
+    estimated remaining cache time about 55 minutes
+
+  cache size at that point:
+    about 7.5 GB
+
+Because training had not yet started, there are not yet valid any-to-any
+validation losses for the cached 5M checkpoint. Once the cache completes, the
+wrapper starts DDP training automatically and logs train/val metrics to wandb
+from rank 0.
+
+
+10. GPU Utilization Strategy
+----------------------------
+
+The original training path was not expected to hold 4 GPUs near 100% because
+each batch required too much CPU/Python work:
+
+  - loading raw PolyOne records
+  - normalizing records into PolymerExample objects
+  - converting pSMILES to pSELFIES where needed
+  - tokenizing pSMILES/pSELFIES in Python
+  - building task objects
+  - variable-length Python collation
+
+Those steps starve the GPUs. More DataLoader workers helps, but it does not
+remove the bottleneck.
+
+The systematic fix being used now is a tensor cache:
+
+  raw PolyOne parquet/jsonl
+          |
+          v
+  one-time normalization + tokenization
+          |
+          v
+  shard_00000.pt, shard_00001.pt, ...
+          |
+          v
+  DDP training loop consumes ready tensors
+
+Figure:
+
+  slow path:
+
+    disk -> Python records -> task objects -> tokenizer -> tensor batch -> GPU
+                         CPU bottleneck^^^^^^^^^^^^^^^^^^
+
+  optimized path:
+
+    disk -> prebuilt tensor shards -> pinned DataLoader -> GPU
+                                      hot loop only
+
+Additional utilization choices in the cached trainer:
+
+  - DDP instead of DataParallel
+  - one process per GPU
+  - NCCL backend
+  - persistent DataLoader workers
+  - pinned memory
+  - non_blocking=True tensor transfers
+  - prefetch_factor=4
+  - larger per-GPU batch size
+  - bf16 autocast when supported
+  - static_graph=True and gradient_as_bucket_view=True for DDP
+
+Expected result:
+
+  Cache-building itself is CPU/I/O bound and will not use the GPUs much.
+  The training phase should use the GPUs much more consistently because the
+  expensive tokenization/object-construction path has been removed from the
+  training step.
+
+Near-100% GPU utilization is still not guaranteed. The model has an
+autoregressive decoder and evaluation/checkpoint barriers, so utilization will
+dip during eval/save and may vary with sequence lengths. If utilization is
+still low after cached training begins, the next knobs are:
+
+  - increase local batch size until memory pressure is near the limit
+  - use gradient accumulation only if memory limits block larger batches
+  - increase DataLoader workers/prefetch if GPU waits on host copies
+  - reduce evaluation frequency for throughput runs
+  - profile with torch.profiler or Nsight to identify kernel vs input stalls
+  - consider torch.compile after correctness is stable
+
+
+11. Do We Need Heavy Caching Every Training Run?
+------------------------------------------------
+
+No, not for every run.
+
+The expensive cache can be reused when all of these are unchanged:
+
+  - PolyOne subset identity/order
+  - tokenizer implementation
+  - structure_max_length
+  - translation_max_length
+  - max_properties
+  - property schema/feature encoding
+  - target representation policy, currently pSELFIES
+
+You do not need to rebuild the cache just to change:
+
+  - learning rate
+  - number of steps/epochs
+  - dropout rate
+  - random seed
+  - batch size, as long as memory fits
+  - model hidden/fusion training hyperparameters that consume the same tensors
+  - property dropout masks, because those are sampled at training time
+  - task mixing between STRUCT_TO_PROP and PROP_TO_STRUCT, because the cached
+    trainer assigns task_kind during iteration
+
+You should rebuild or create a new cache when changing:
+
+  - dataset size or subset, e.g. 1M vs 5M vs 100M
+  - tokenizer or pSELFIES generation logic
+  - max sequence lengths
+  - max number of property slots
+  - property feature encoding
+  - adding new modalities or different target structures
+
+Practical recommendation:
+
+  Keep named caches by dataset/config, for example:
+
+    shared/cache/polyone1m_tensor_v1
+    shared/cache/polyone5m_tensor_v1
+    shared/cache/polyone100m_tensor_v1
+
+  Then reuse them across hyperparameter sweeps.

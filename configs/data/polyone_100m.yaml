@@ -1,0 +1,18 @@
+name: polyone_100m
+description: Full polyOne 100M release from Zenodo record 7766806.
+source_mix:
+  polyone_100m: 1.0
+split:
+  strategy: random
+  train_fraction: 0.8
+  val_fraction: 0.1
+  test_fraction: 0.1
+dedup:
+  enabled: false
+  prefer_canonical_structure: true
+  source_aware: true
+normalization:
+  canonical_structure: pselfies
+  auxiliary_structure: psmiles
+  preserve_raw_text: true
+  preserve_provenance: true

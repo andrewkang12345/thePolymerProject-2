@@ -1,0 +1,3 @@
+{"id":"htp-1","polymer_name":"HTP-MD-1","psmiles":"*CCOC*","architecture":"random_copolymer","Tg":120.0,"modulus":2.8,"method":"simulation","annealing":"140C 2h","curing":"UV","description":"Simulation record","constraints":["known chemistry only"],"year":2024}
+{"id":"htp-2","polymer_name":"HTP-MD-2","psmiles":"*CCNC*","architecture":"homopolymer","Tg":98.0,"modulus":3.4,"method":"simulation","annealing":"130C 1h","curing":"thermal","description":"Second simulation record","constraints":["no halogens"],"year":2023}
+

@@ -1,0 +1,6 @@
+name: no_process
+enabled: true
+studies:
+  - drop_process_modalities
+  - compare_against_full_model
+

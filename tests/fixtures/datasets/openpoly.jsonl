@@ -1,0 +1,3 @@
+{"id":"op-1","polymer_name":"OpenPoly-A","pselfies":"[STAR]COC[STAR]","psmiles":"*COC*","architecture":"graft","description":"OpenPoly benchmark example","constraints":["solution-processable"],"modulus":1.5,"crystallinity":"amorphous","processing_method":"spin_coat","annealing":"120C 1h","temperature":"25C","year":2023}
+{"id":"op-2","polymer_name":"OpenPoly-B","pselfies":"[STAR]CCC[STAR]","psmiles":"*CCC*","architecture":"random_copolymer","description":"Second benchmark example","constraints":["commercial monomers only"],"modulus":2.1,"crystallinity":"crystalline","processing_method":"spin_coat","annealing":"100C 2h","temperature":"25C","year":2022}
+

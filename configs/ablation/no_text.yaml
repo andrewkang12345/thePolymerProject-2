@@ -1,0 +1,6 @@
+name: no_text
+enabled: true
+studies:
+  - drop_text_modalities
+  - compare_against_full_model
+

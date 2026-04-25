@@ -1,0 +1,34 @@
+name: real_public
+description: Publicly accessible polymer sources plus manifest entries for gated or intentionally unmirrored corpora.
+source_mix:
+  omg: 1.0
+  khazana: 1.0
+  openpoly: 1.0
+  polymetrix: 1.0
+  htp_md: 1.0
+  pi1m: 1.0
+  bigsmiles_conversion: 1.0
+  toporg: 1.0
+  polyone: 1.0
+  radonpy: 1.0
+  polyverse: 1.0
+  polyinfo: 1.0
+  polymer_gas_separation_membrane_db: 1.0
+  pubchem: 1.0
+  uspto_bulk: 1.0
+  uspto_llm: 1.0
+  openalex: 1.0
+split:
+  strategy: source_aware
+  train_fraction: 0.8
+  val_fraction: 0.1
+  test_fraction: 0.1
+dedup:
+  enabled: true
+  prefer_canonical_structure: true
+  source_aware: true
+normalization:
+  canonical_structure: pselfies
+  auxiliary_structure: psmiles
+  preserve_raw_text: true
+  preserve_provenance: true

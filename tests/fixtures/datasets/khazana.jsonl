@@ -1,0 +1,3 @@
+{"id":"khz-1","polymer_name":"PBI","psmiles":"*NCCN*","bigsmiles":"{[][<]NCCN[>][]}","architecture":"block_copolymer","monomer_names":["benzimidazole"],"Tg_c":230.0,"dielectric_constant":3.2,"solvent":"DMF","catalyst":"K2CO3","temperature":"80C","method":"curated","year":2020}
+{"id":"khz-2","polymer_name":"PEEK","psmiles":"*OCCO*","bigsmiles":"{[][<]OCCO[>][]}","architecture":"homopolymer","monomer_names":["ether","ketone"],"Tg_c":143.0,"dielectric_constant":2.7,"solvent":"NMP","catalyst":"Na2CO3","temperature":"120C","method":"curated","year":2019}
+

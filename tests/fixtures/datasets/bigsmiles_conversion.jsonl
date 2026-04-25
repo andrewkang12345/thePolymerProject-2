@@ -1,0 +1,3 @@
+{"id":"bsm-1","polymer_name":"BigSMILES-A","bigsmiles":"{[][<]CCO[>][]}","psmiles":"*CCO*","pselfies":"[STAR]CCO[STAR]","description":"Conversion pair","year":2022}
+{"id":"bsm-2","polymer_name":"BigSMILES-B","bigsmiles":"{[][<]NCCN[>][]}","psmiles":"*NCCN*","pselfies":"[STAR]NCCN[STAR]","description":"Second conversion pair","year":2021}
+

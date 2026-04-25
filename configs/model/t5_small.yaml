@@ -1,0 +1,23 @@
+backbone:
+  family: t5
+  pretrained_name: t5-small
+  max_input_length: 1024
+  max_target_length: 256
+  use_pretrained: false
+tokenizer:
+  name: pselfies
+  add_special_modal_tokens: true
+  add_task_tokens: true
+  add_property_tags: true
+decoding:
+  canonical_structure: pselfies
+  auxiliary_representations:
+    - psmiles
+    - bigsmiles
+  generation_max_new_tokens: 256
+heads:
+  regression: true
+  classification: true
+  retrieval: false
+  plausibility: false
+  uncertainty: mc_dropout

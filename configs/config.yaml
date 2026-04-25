@@ -1,0 +1,21 @@
+defaults:
+  - data: polyone_1m
+  - model: p1m_path_a
+  - task: selective_any_to_any
+  - training: default
+  - evaluation: toy
+  - ablation: default
+  - _self_
+
+project:
+  name: poly_any2any
+  canonical_structure: pselfies
+  auxiliary_structure: psmiles
+  output_root: ${oc.env:POLY_ANY2ANY_OUTPUT_DIR,outputs}
+  data_root: ${oc.env:POLY_ANY2ANY_DATA_DIR,data}
+
+runtime:
+  seed: 7
+  deterministic: true
+
+checkpoint: null

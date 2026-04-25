@@ -1,0 +1,24 @@
+backbone:
+  family: p1m_path_a
+  pretrained_name: dual_correctdeepchem_pselfies_shared
+  p1m_src: /mnt/data/p1m_pretrain_experiments/src
+  scratch_variant: tiny
+  structure_max_length: 192
+  translation_max_length: 160
+  use_pretrained: false
+tokenizer:
+  name: deepchem_dual
+  add_special_modal_tokens: true
+  add_task_tokens: true
+  add_property_tags: true
+decoding:
+  canonical_structure: pselfies
+  auxiliary_representations:
+    - psmiles
+  generation_max_new_tokens: 96
+heads:
+  regression: true
+  classification: true
+  rep_translate: true
+  prop_to_struct: true
+  uncertainty: false

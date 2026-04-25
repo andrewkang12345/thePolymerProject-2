@@ -1,0 +1,26 @@
+name: phase2
+description: Phase 2 loader mixture for the core public polymer corpora.
+source_mix:
+  omg: 1.0
+  khazana: 1.0
+  openpoly: 1.0
+  polymetrix: 1.0
+  htp_md: 1.0
+  pi1m: 1.0
+  bigsmiles_conversion: 1.0
+  toporg: 1.0
+split:
+  strategy: structure_group
+  train_fraction: 0.8
+  val_fraction: 0.1
+  test_fraction: 0.1
+dedup:
+  enabled: true
+  prefer_canonical_structure: true
+  source_aware: true
+normalization:
+  canonical_structure: pselfies
+  auxiliary_structure: psmiles
+  preserve_raw_text: true
+  preserve_provenance: true
+

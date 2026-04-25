@@ -1,0 +1,15 @@
+task_mixture:
+  prop_to_struct: 0.35
+  partial_to_struct: 0.25
+  constrained_design: 0.40
+masking:
+  modality_dropout: 0.10
+  property_slot_dropout: 0.35
+  structure_field_dropout: 0.20
+  process_dropout: 0.10
+  text_dropout: 0.10
+targets:
+  canonical_structure: pselfies
+  emit_auxiliary_only_when_requested: true
+  emit_requested_missing_only: true
+
