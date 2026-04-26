@@ -1,0 +1,12 @@
+{
+  "source_jsonl": "/mnt/data/poly_any2any/inference/prop_to_struct/opc_eval_latest5m_prop_to_struct_generations.jsonl",
+  "source_csv": "/mnt/data/poly_any2any/inference/prop_to_struct/opc_eval_latest5m_prop_to_struct_generations.csv",
+  "output_jsonl": "/mnt/data/poly_any2any/inference/prop_to_struct/opc_eval_latest5m_prop_to_struct_generations_k4.jsonl",
+  "output_csv": "/mnt/data/poly_any2any/inference/prop_to_struct/opc_eval_latest5m_prop_to_struct_generations_k4.csv",
+  "num_completed_rows": 92,
+  "num_csv_rows": 368,
+  "k_values": [
+    4
+  ],
+  "selection_rule": "first 4 samples from the 512-sample generation order for each completed row"
+}
