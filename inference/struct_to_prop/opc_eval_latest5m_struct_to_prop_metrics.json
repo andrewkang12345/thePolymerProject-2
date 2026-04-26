@@ -1,5 +1,5 @@
 {
-  "checkpoint": "/mnt/data/poly_any2any/shared/outputs/train/polyany2any_shared_polyone5m_cached_dualinput_epoch2_ddp_4gpu_bs128/latest.pt",
+  "checkpoint": "/mnt/data/poly_any2any/shared/outputs/ablation_crosstask/D_t5pretrain/best.pt",
   "device": "cuda:0",
   "num_rows": 728,
   "num_tg_eval_rows": 46,
@@ -10,16 +10,16 @@
   },
   "best_of_k_tg": {
     "1": {
-      "mae": 310.43897650072796,
-      "rmse": 321.20570167454787,
-      "r2": -7.059337642254587
+      "mae": 291.0323498732802,
+      "rmse": 303.61482249734496,
+      "r2": -6.200767677177638
     }
   },
   "best_of_k_density": {
     "1": {
-      "mae": 0.354413827777907,
-      "rmse": 0.37232530129004493,
-      "r2": -7.176792636509914
+      "mae": 0.26532427182878465,
+      "rmse": 0.28682200584717593,
+      "r2": -3.8524695886197247
     }
   },
   "note": "STRUCT_TO_PROP on this checkpoint is deterministic, so only k=1 is reported. Density was requested from the model as rho.",

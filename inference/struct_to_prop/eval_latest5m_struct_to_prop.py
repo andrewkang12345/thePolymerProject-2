@@ -17,19 +17,16 @@ for path in (SRC, SHARED):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from poly_any2any.data.normalization.models import PolymerExample, PropertySlot, PropertyType
-from poly_any2any.serialization.structured import parse_model_outputs
-from poly_any2any.tasks import MaskingConfig, build_task_instance
-from serve_shared_webapp import LocalModelService
+from serve_shared_webapp import LocalModelService, PredictRequest
 
 
 CHECKPOINT = (
     ROOT
     / "shared"
     / "outputs"
-    / "train"
-    / "polyany2any_shared_polyone5m_cached_dualinput_epoch2_ddp_4gpu_bs128"
-    / "latest.pt"
+    / "ablation_crosstask"
+    / "D_t5pretrain"
+    / "best.pt"
 )
 INPUT_CSV = Path(__file__).with_name("opc_eval.csv")
 OUTPUT_CSV = Path(__file__).with_name("opc_eval_latest5m_struct_to_prop_predictions.csv")
@@ -77,38 +74,6 @@ def _summarize_metric(y_true: list[float], y_pred: list[float]) -> dict[str, flo
     }
 
 
-def _build_task(psmiles: str):
-    example = PolymerExample(
-        example_id="opc-eval",
-        source_name="opc-eval",
-        source_record_id="opc-eval",
-        structure={"psmiles": psmiles, "pselfies": None},
-        properties=[
-            PropertySlot(
-                property_name=model_name,
-                property_type=PropertyType.continuous,
-                value=0.0,
-                units=PROPERTY_UNITS[csv_name],
-            )
-            for csv_name, model_name in REQUESTED_PROPERTIES
-        ],
-        task_candidates=["STRUCT_TO_PROP"],
-    )
-    masking = MaskingConfig(
-        modality_dropout=0.0,
-        property_dropout=0.0,
-        structure_dropout=0.0,
-        process_dropout=0.0,
-        text_dropout=0.0,
-    )
-    return build_task_instance(
-        example,
-        task_type="STRUCT_TO_PROP",
-        masking_config=masking,
-        canonical_target="pselfies",
-    )
-
-
 def main() -> int:
     frame = pd.read_csv(INPUT_CSV)
     frame["psmiles_input"] = frame["SMILES"].map(_normalize_psmiles)
@@ -123,25 +88,19 @@ def main() -> int:
     density_pred: list[float] = []
 
     for row in frame.itertuples(index=False):
-        task = _build_task(row.psmiles_input)
+        request = PredictRequest(
+            task_type="STRUCT_TO_PROP",
+            psmiles=row.psmiles_input,
+            requested_properties=[model_name for _csv_name, model_name in REQUESTED_PROPERTIES],
+        )
         with torch.inference_mode():
-            raw_output = service.model.path_a.generate_texts([task])[0]
-        parsed = parse_model_outputs(raw_output)
-        raw_by_name = {}
-        for item in parsed.properties:
-            if isinstance(item, dict):
-                name = item.get("property_name")
-                value = item.get("value")
-            else:
-                name = getattr(item, "property_name", None)
-                value = getattr(item, "value", None)
-            raw_by_name[name] = float(value) if value is not None else None
+            response = service.predict(request)
+        raw_by_name = {
+            item.get("property_name"): item.get("value")
+            for item in response.property_predictions
+        }
         by_name = {
-            csv_name: (
-                None
-                if raw_by_name.get(model_name) is None
-                else math.copysign(math.expm1(abs(raw_by_name[model_name])), raw_by_name[model_name])
-            )
+            csv_name: raw_by_name.get(model_name)
             for csv_name, model_name in REQUESTED_PROPERTIES
         }
         prediction_rows.append(
