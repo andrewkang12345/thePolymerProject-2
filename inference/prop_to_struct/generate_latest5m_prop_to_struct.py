@@ -20,7 +20,7 @@ for path in (SRC, SHARED):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from serve_shared_webapp import LocalModelService, PredictRequest, PropertyInput
+from serve_shared_webapp import LocalModelService, PredictRequest, PropertyInput, _smiles_from_representation
 
 
 CHECKPOINT = (
@@ -60,9 +60,14 @@ def _build_properties(row: pd.Series) -> list[PropertyInput]:
 
 def _extract_structure(parsed_output: dict) -> dict[str, str | None]:
     canonical = parsed_output.get("canonical_structure") or {}
+    pselfies = canonical.get("pselfies")
     return {
-        "pselfies": canonical.get("pselfies"),
-        "psmiles": canonical.get("psmiles"),
+        "pselfies": pselfies,
+        "psmiles": (
+            _smiles_from_representation(pselfies, "pselfies")
+            if pselfies
+            else canonical.get("psmiles")
+        ),
     }
 
 
