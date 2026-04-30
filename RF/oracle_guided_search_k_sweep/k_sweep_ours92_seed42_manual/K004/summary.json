@@ -1,0 +1,44 @@
+{
+  "targets_csv": "/ocean/projects/cis260099p/smin1/backward_eval_comparison/opc_eval_ours92.csv",
+  "library_parquet_dir": "/ocean/projects/cis260099p/smin1/polyone/oracle_guided_search_lib_5m/filtered_parquet_5m",
+  "model_dir": "/ocean/projects/cis260099p/smin1/RF/rf_oracle/models",
+  "K": 4,
+  "min_props": 1,
+  "normalize": false,
+  "pool_size": 500000,
+  "oversample_factor": 8,
+  "max_resample_rounds": 10,
+  "n_targets_input": 92,
+  "n_targets_scored": 92,
+  "n_targets_skipped_no_valid": 0,
+  "uniqueness": 1.0,
+  "per_property_abs_error": {
+    "Density": {
+      "mean_abs_err": 0.1328503172566556,
+      "median_abs_err": 0.11833165799101986,
+      "n": 48
+    },
+    "FFV": {
+      "mean_abs_err": 0.023297840018804406,
+      "median_abs_err": 0.02216551357466684,
+      "n": 23
+    },
+    "Rg": {
+      "mean_abs_err": 3.140820427865466,
+      "median_abs_err": 3.020594758928101,
+      "n": 48
+    },
+    "Tc": {
+      "mean_abs_err": 0.07283871363985497,
+      "median_abs_err": 0.06105768333333372,
+      "n": 42
+    },
+    "Tg": {
+      "mean_abs_err": 76.72948440004197,
+      "median_abs_err": 72.42453039845194,
+      "n": 46
+    }
+  },
+  "distance_mean": 36.91861736764506,
+  "distance_median": 2.172505607376489
+}

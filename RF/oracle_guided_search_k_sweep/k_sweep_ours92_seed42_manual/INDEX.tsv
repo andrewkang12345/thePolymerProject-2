@@ -1,0 +1,9 @@
+K	subdir	results_csv	n_targets_scored	n_targets_skipped_no_valid	distance_mean	distance_median	uniqueness
+4	K004	/ocean/projects/cis260099p/smin1/RF/oracle_guided_search_k_sweep/k_sweep_ours92_seed42_manual/K004/results.csv	92	0	36.91861736764506	2.172505607376489	1.0
+8	K008	/ocean/projects/cis260099p/smin1/RF/oracle_guided_search_k_sweep/k_sweep_ours92_seed42_manual/K008/results.csv	92	0	26.750327777013325	1.998805226389239	1.0
+16	K016	/ocean/projects/cis260099p/smin1/RF/oracle_guided_search_k_sweep/k_sweep_ours92_seed42_manual/K016/results.csv	92	0	20.09452593452733	1.5666106372900144	1.0
+32	K032	/ocean/projects/cis260099p/smin1/RF/oracle_guided_search_k_sweep/k_sweep_ours92_seed42_manual/K032/results.csv	92	0	16.724050400436667	1.236022548980189	1.0
+64	K064	/ocean/projects/cis260099p/smin1/RF/oracle_guided_search_k_sweep/k_sweep_ours92_seed42_manual/K064/results.csv	92	0	11.146247112720896	0.898669313794685	1.0
+128	K128	/ocean/projects/cis260099p/smin1/RF/oracle_guided_search_k_sweep/k_sweep_ours92_seed42_manual/K128/results.csv	92	0	8.938109741843718	0.6404211506532662	1.0
+256	K256	/ocean/projects/cis260099p/smin1/RF/oracle_guided_search_k_sweep/k_sweep_ours92_seed42_manual/K256/results.csv	92	0	7.397090806535071	0.42883849628439585	1.0
+512	K512	/ocean/projects/cis260099p/smin1/RF/oracle_guided_search_k_sweep/k_sweep_ours92_seed42_manual/K512/results.csv	92	0	5.259190580108461	0.27478710357501157	1.0

@@ -1,0 +1,46 @@
+{
+  "train_csv": "/ocean/projects/cis260099p/smin1/opc_leakage_outputs_5m/opc_oracle_train.csv",
+  "val_csv": "/ocean/projects/cis260099p/smin1/opc_leakage_outputs_5m/opc_oracle_val.csv",
+  "id_col": "id",
+  "smiles_col": "SMILES",
+  "targets": [
+    "Tg",
+    "FFV",
+    "Tc",
+    "Density",
+    "Rg"
+  ],
+  "weights": {
+    "Tg": 1.0,
+    "FFV": 1.0,
+    "Tc": 1.0,
+    "Density": 1.0,
+    "Rg": 1.0
+  },
+  "rf_config": {
+    "radius": 2,
+    "n_bits": 2048,
+    "n_estimators": 500,
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt",
+    "n_jobs": 16,
+    "random_state": 42
+  },
+  "label_counts": {
+    "train": {
+      "Tg": 363,
+      "FFV": 5201,
+      "Tc": 475,
+      "Density": 392,
+      "Rg": 391
+    },
+    "val": {
+      "Tg": 46,
+      "FFV": 649,
+      "Tc": 59,
+      "Density": 49,
+      "Rg": 49
+    }
+  }
+}

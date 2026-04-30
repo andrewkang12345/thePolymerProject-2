@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+
+ROOT = Path("/ocean/projects/cis260099p/smin1")
+OUT_DIR = ROOT / "backward_eval_comparison"
+
+
+def load_oracle_sweep_status_rows() -> list[dict]:
+    sweep_root = ROOT / "RF" / "oracle_guided_search_k_sweep" / "k_sweep_ours92_seed42_manual"
+    rows: list[dict] = []
+    for k_dir in sorted(sweep_root.glob("K*/")):
+        if not k_dir.is_dir():
+            continue
+        k = int(k_dir.name[1:])
+        summary_path = k_dir / "summary.json"
+        if not summary_path.exists():
+            continue
+        summary = json.loads(summary_path.read_text())
+        rows.append(
+            {
+                "method": "oracle_guided_search",
+                "model": "RF_oracle_parquet",
+                "status": "evaluated",
+                "K": k,
+                "source": str((k_dir / "results.csv").resolve()),
+                "n_targets_scored": int(summary.get("n_targets_scored", 0)),
+                "n_targets_skipped_no_valid": int(summary.get("n_targets_skipped_no_valid", 0)),
+                "distance_mean": float(summary.get("distance_mean", np.nan)),
+                "distance_median": float(summary.get("distance_median", np.nan)),
+                "uniqueness": float(summary.get("uniqueness", np.nan)),
+            }
+        )
+    return rows
+
+
+def load_ours_status_rows() -> list[dict]:
+    ours_root = ROOT / "thePolymerProject-2" / "inference" / "prop_to_struct" / "oracle_best_of_k"
+    rows: list[dict] = []
+    for k_dir in sorted(ours_root.glob("K*/")):
+        if not k_dir.is_dir():
+            continue
+        k = int(k_dir.name[1:])
+        summary_path = k_dir / "summary.json"
+        if not summary_path.exists():
+            continue
+        summary = json.loads(summary_path.read_text())
+        rows.append(
+            {
+                "method": "ours_prop_to_struct",
+                "model": "poly_any2any_D_t5pretrain",
+                "status": "evaluated",
+                "K": k,
+                "source": str((k_dir / "results.csv").resolve()),
+                "n_targets_scored": int(summary.get("n_targets_scored", 0)),
+                "n_targets_skipped_no_valid": int(summary.get("n_targets_skipped", 0)),
+                "distance_mean": float(summary.get("distance_mean", np.nan)),
+                "distance_median": float(summary.get("distance_median", np.nan)),
+                "uniqueness": float(summary.get("uniqueness", np.nan)),
+            }
+        )
+    return rows
+
+
+def load_gemini_status_row() -> dict:
+    gem_summary_path = ROOT / "gemini" / "gemini_inverse_ours92_nr4_m31flite" / "oracle_best_of_k" / "summary.json"
+    summary = json.loads(gem_summary_path.read_text())
+    return {
+        "method": "gemini_inverse",
+        "model": "gemini-3.1-flash-lite-preview",
+        "status": "evaluated",
+        "K": int(summary.get("K", 4)),
+        "source": str(gem_summary_path.resolve()),
+        "n_targets_scored": int(summary.get("n_targets_scored", 0)),
+        "n_targets_skipped_no_valid": int(summary.get("n_targets_skipped", 0)),
+        "distance_mean": float(summary.get("distance_mean", np.nan)),
+        "distance_median": float(summary.get("distance_median", np.nan)),
+        "uniqueness": float(summary.get("uniqueness", np.nan)),
+    }
+
+
+def property_rows_for_method(method: str, k: int, source_csv: str) -> list[dict]:
+    df = pd.read_csv(source_csv)
+    rows: list[dict] = []
+    for prop in ["Tg", "FFV", "Tc", "Density", "Rg"]:
+        col = f"abs_err_{prop}"
+        if col not in df.columns:
+            continue
+        s = pd.to_numeric(df[col], errors="coerce")
+        s = s[np.isfinite(s)]
+        if len(s) == 0:
+            continue
+        rows.append(
+            {
+                "method": method,
+                "K": int(k),
+                "property": prop,
+                "mae": float(s.mean()),
+                "n": int(len(s)),
+            }
+        )
+    return rows
+
+
+def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    status_rows = []
+    status_rows.extend(load_oracle_sweep_status_rows())
+    status_rows.extend(load_ours_status_rows())
+    status_rows.append(load_gemini_status_row())
+
+    status_df = pd.DataFrame(status_rows).sort_values(["method", "K"]).reset_index(drop=True)
+    status_df.to_csv(OUT_DIR / "backward_eval_status_v3_with_gemini.csv", index=False)
+    (OUT_DIR / "backward_eval_status_v3_with_gemini.json").write_text(
+        json.dumps(
+            {
+                "dataset": str((OUT_DIR / "opc_eval_ours92.csv").resolve()),
+                "rows": status_df.to_dict(orient="records"),
+            },
+            indent=2,
+        )
+    )
+
+    mae_rows: list[dict] = []
+    for _, row in status_df.iterrows():
+        source = row["source"]
+        if not str(source).endswith(".csv"):
+            continue
+        mae_rows.extend(property_rows_for_method(row["method"], int(row["K"]), source))
+    mae_df = pd.DataFrame(mae_rows).sort_values(["property", "method", "K"]).reset_index(drop=True)
+    mae_df.to_csv(OUT_DIR / "backward_property_mae_by_k_v3_with_gemini.csv", index=False)
+
+    # Plot 1: distance metrics vs K (log2)
+    plt.figure(figsize=(10, 5))
+    for method, style in [
+        ("oracle_guided_search", {"label": "Oracle-guided (RF search)", "marker": "o"}),
+        ("ours_prop_to_struct", {"label": "Ours (prop-to-struct)", "marker": "s"}),
+        ("gemini_inverse", {"label": "Gemini inverse", "marker": "^"}),
+    ]:
+        sub = status_df[status_df["method"] == method].sort_values("K")
+        if sub.empty:
+            continue
+        plt.plot(sub["K"], sub["distance_mean"], linestyle="-", marker=style["marker"], label=f"{style['label']} mean")
+        plt.plot(sub["K"], sub["distance_median"], linestyle="--", marker=style["marker"], alpha=0.8, label=f"{style['label']} median")
+    plt.xscale("log", base=2)
+    plt.xlabel("K (best-of-K candidates)")
+    plt.ylabel("Distance (oracle error)")
+    plt.title("Backward Comparison (with Gemini): mean/median distance vs K")
+    plt.grid(True, which="both", alpha=0.3)
+    plt.legend(fontsize=8, ncol=2)
+    plt.tight_layout()
+    plt.savefig(OUT_DIR / "backward_metrics_k_log2_v3_with_gemini.png", dpi=180)
+    plt.close()
+
+    # Plot 2: per-property MAE vs K
+    props = ["Tg", "FFV", "Tc", "Density", "Rg"]
+    fig, axes = plt.subplots(2, 3, figsize=(13, 7))
+    axes = axes.flatten()
+    for i, prop in enumerate(props):
+        ax = axes[i]
+        sub = mae_df[mae_df["property"] == prop]
+        for method, label, marker in [
+            ("oracle_guided_search", "Oracle-guided", "o"),
+            ("ours_prop_to_struct", "Ours", "s"),
+            ("gemini_inverse", "Gemini", "^"),
+        ]:
+            m = sub[sub["method"] == method].sort_values("K")
+            if m.empty:
+                continue
+            ax.plot(m["K"], m["mae"], marker=marker, label=label)
+        ax.set_xscale("log", base=2)
+        ax.set_title(prop)
+        ax.set_xlabel("K")
+        ax.set_ylabel("MAE")
+        ax.grid(True, which="both", alpha=0.3)
+    axes[-1].axis("off")
+    handles, labels = axes[0].get_legend_handles_labels()
+    if handles:
+        fig.legend(handles, labels, loc="upper center", ncol=3)
+    fig.suptitle("Backward Comparison (with Gemini): per-property MAE vs K", y=0.99)
+    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.savefig(OUT_DIR / "backward_property_mae_k_log2_v3_with_gemini.png", dpi=180)
+    plt.close(fig)
+
+    print("[done] wrote backward v3 with Gemini artifacts")
+
+
+if __name__ == "__main__":
+    main()

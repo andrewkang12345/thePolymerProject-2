@@ -1,0 +1,74 @@
+[
+  {
+    "method": "oracle_parquet_K4",
+    "K": 4,
+    "n_targets_scored": 92,
+    "distance_mean": 36.91861736764506,
+    "distance_median": 2.172505607376489,
+    "uniqueness": 1.0
+  },
+  {
+    "method": "oracle_parquet_K8",
+    "K": 8,
+    "n_targets_scored": 92,
+    "distance_mean": 26.750327777013325,
+    "distance_median": 1.998805226389239,
+    "uniqueness": 1.0
+  },
+  {
+    "method": "oracle_parquet_K16",
+    "K": 16,
+    "n_targets_scored": 92,
+    "distance_mean": 20.09452593452733,
+    "distance_median": 1.5666106372900144,
+    "uniqueness": 1.0
+  },
+  {
+    "method": "oracle_parquet_K32",
+    "K": 32,
+    "n_targets_scored": 92,
+    "distance_mean": 16.724050400436667,
+    "distance_median": 1.236022548980189,
+    "uniqueness": 1.0
+  },
+  {
+    "method": "oracle_parquet_K64",
+    "K": 64,
+    "n_targets_scored": 92,
+    "distance_mean": 11.146247112720896,
+    "distance_median": 0.898669313794685,
+    "uniqueness": 1.0
+  },
+  {
+    "method": "oracle_parquet_K128",
+    "K": 128,
+    "n_targets_scored": 92,
+    "distance_mean": 8.938109741843718,
+    "distance_median": 0.6404211506532662,
+    "uniqueness": 1.0
+  },
+  {
+    "method": "oracle_parquet_K256",
+    "K": 256,
+    "n_targets_scored": 92,
+    "distance_mean": 7.397090806535071,
+    "distance_median": 0.4288384962843958,
+    "uniqueness": 1.0
+  },
+  {
+    "method": "oracle_parquet_K512",
+    "K": 512,
+    "n_targets_scored": 92,
+    "distance_mean": 5.259190580108461,
+    "distance_median": 0.2747871035750115,
+    "uniqueness": 1.0
+  },
+  {
+    "method": "Gemini_inverse_ours92_Bo4_m31flite",
+    "K": 4,
+    "n_targets_scored": 91,
+    "distance_mean": 27.25307362103043,
+    "distance_median": 1.7674448694058527,
+    "uniqueness": 0.6483516483516484
+  }
+]

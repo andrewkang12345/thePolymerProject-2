@@ -1,0 +1,39 @@
+{
+  "gemini_results_csv": "/ocean/projects/cis260099p/smin1/gemini/gemini_inverse_ours92_nr4_m31flite/results.csv",
+  "model_dir": "/ocean/projects/cis260099p/smin1/RF/rf_oracle/models",
+  "K": 4,
+  "normalize": false,
+  "n_targets_input": 91,
+  "n_targets_scored": 91,
+  "n_targets_skipped": 0,
+  "uniqueness": 0.6483516483516484,
+  "per_property_abs_error": {
+    "Density": {
+      "mean_abs_err": 0.08859886022363092,
+      "median_abs_err": 0.07823865917500072,
+      "n": 47
+    },
+    "FFV": {
+      "mean_abs_err": 0.01602664851881995,
+      "median_abs_err": 0.012840705283015647,
+      "n": 22
+    },
+    "Rg": {
+      "mean_abs_err": 3.012426401434371,
+      "median_abs_err": 2.4630715404366903,
+      "n": 47
+    },
+    "Tc": {
+      "mean_abs_err": 0.06697791695467924,
+      "median_abs_err": 0.053412360912698395,
+      "n": 42
+    },
+    "Tg": {
+      "mean_abs_err": 54.301514768553155,
+      "median_abs_err": 17.127543432695084,
+      "n": 46
+    }
+  },
+  "distance_mean": 27.25307362103043,
+  "distance_median": 1.7674448694058527
+}
