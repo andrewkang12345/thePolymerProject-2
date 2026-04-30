@@ -32,6 +32,11 @@ Large caches, cluster logs, and unrelated training artifacts are intentionally e
 - `backward_eval_comparison/` (final backward tables/plots including Gemini-integrated v3)
 - `gemini/` baseline scripts and summarized outputs
 
+## Forward Density Note
+
+- Detailed write-up for the updated domain-shift check (OPC vs `polyone/subset_5M`):
+  - [`forward_eval_comparison/density_domain_shift_analysis.md`](forward_eval_comparison/density_domain_shift_analysis.md)
+
 ## Quick Reproduction
 
 1. Leakage split:

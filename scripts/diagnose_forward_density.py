@@ -7,10 +7,12 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 
-ROOT = Path("/ocean/projects/cis260099p/smin1")
-OUT_DIR = ROOT / "forward_eval_comparison"
+WORK_ROOT = Path("/ocean/projects/cis260099p/smin1")
+RELEASE_ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = RELEASE_ROOT / "forward_eval_comparison"
 
 
 def mae(y: np.ndarray, p: np.ndarray) -> float:
@@ -45,13 +47,17 @@ def summarize_dist(x: pd.Series) -> dict:
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    opc_eval = pd.read_csv(ROOT / "opc_leakage_outputs_5m" / "opc_eval.csv")
-    oracle_train = pd.read_csv(ROOT / "opc_leakage_outputs_5m" / "opc_oracle_train.csv")
-    ours = pd.read_csv(ROOT / "ours" / "opc_eval_latest5m_struct_to_prop_predictions.csv")
-    rf = pd.read_csv(ROOT / "RF" / "rf_oracle" / "preds_opc_eval.csv")
+    opc_eval = pd.read_csv(WORK_ROOT / "opc_leakage_outputs_5m" / "opc_eval.csv")
+    ours = pd.read_csv(WORK_ROOT / "ours" / "opc_eval_latest5m_struct_to_prop_predictions.csv")
+    rf = pd.read_csv(WORK_ROOT / "RF" / "rf_oracle" / "preds_opc_eval.csv")
 
     eval_density = pd.to_numeric(opc_eval["Density"], errors="coerce")
-    train_density = pd.to_numeric(oracle_train["Density"], errors="coerce")
+    polyone_rho_chunks = []
+    for parquet_path in sorted((WORK_ROOT / "polyone" / "subset_5M").glob("*.parquet")):
+        tbl = pq.read_table(parquet_path, columns=["rho"])
+        s = pd.to_numeric(tbl.column("rho").to_pandas(), errors="coerce")
+        polyone_rho_chunks.append(s[np.isfinite(s)])
+    polyone_density = pd.concat(polyone_rho_chunks, ignore_index=True)
 
     m = (
         opc_eval[["id", "Density"]]
@@ -77,8 +83,8 @@ def main() -> None:
     diagnostics = {
         "n_eval_labeled_density": int(len(y)),
         "distribution": {
-            "opc_oracle_train_density": summarize_dist(train_density),
             "opc_eval_density": summarize_dist(eval_density),
+            "polyone_subset5m_rho": summarize_dist(polyone_density),
             "ours_pred_density_on_eval": summarize_dist(pd.Series(p_ours)),
             "rf_pred_density_on_eval": summarize_dist(pd.Series(p_rf)),
         },
@@ -93,8 +99,8 @@ def main() -> None:
             },
         },
         "metrics_rf_density_raw": {"mae": mae(y, p_rf), "rmse": rmse(y, p_rf), "r2": r2(y, p_rf)},
-        "mean_shift_abs": float(abs(np.nanmean(train_density) - np.nanmean(eval_density))),
-        "std_ratio_eval_over_train": float(np.nanstd(eval_density) / max(np.nanstd(train_density), 1e-12)),
+        "mean_shift_abs_polyone_minus_opc": float(abs(np.nanmean(polyone_density) - np.nanmean(eval_density))),
+        "std_ratio_polyone_over_opc": float(np.nanstd(polyone_density) / max(np.nanstd(eval_density), 1e-12)),
     }
 
     (OUT_DIR / "density_diagnosis.json").write_text(json.dumps(diagnostics, indent=2))
