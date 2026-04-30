@@ -19,6 +19,7 @@ It intentionally excludes large caches, cluster logs, and unrelated training art
   - `rf_fingerprint_oracle_train.py`, `rf_fingerprint_oracle_predict.py`
   - Oracle-guided baseline scripts and k-sweep outputs
   - Trained RF oracle outputs under `RF/rf_oracle/`
+  - Note: `RF/rf_oracle/models/rf_FFV.joblib` is excluded from GitHub because it exceeds the 100MB file limit.
 - `scripts/`
   - `forward_methods_compare.py`
   - `backward_methods_compare.py`
@@ -44,6 +45,7 @@ It intentionally excludes large caches, cluster logs, and unrelated training art
      - `python RF/rf_fingerprint_oracle_train.py --train_csv opc_leakage_outputs_5m/opc_oracle_train.csv --val_csv opc_leakage_outputs_5m/opc_oracle_val.csv --out_dir RF/rf_oracle --targets Tg FFV Tc Density Rg`
    - Predict on eval:
      - `python RF/rf_fingerprint_oracle_predict.py --model_dir RF/rf_oracle/models --in_csv opc_leakage_outputs_5m/opc_eval.csv --out_csv RF/rf_oracle/preds_opc_eval.csv --metrics_json RF/rf_oracle/metrics_opc_eval.json`
+   - If you need the missing FFV model binary, re-run training to regenerate it in `RF/rf_oracle/models/`.
 
 3. **Forward comparison**
    - Run:
