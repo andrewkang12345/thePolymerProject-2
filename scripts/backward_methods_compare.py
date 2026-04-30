@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 
-ROOT = Path("/ocean/projects/cis260099p/smin1")
+ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "backward_eval_comparison"
 
 
@@ -42,7 +42,10 @@ def load_oracle_sweep_status_rows() -> list[dict]:
 
 
 def load_ours_status_rows() -> list[dict]:
+    # Prefer local copy if present; fallback to original project path on this machine.
     ours_root = ROOT / "thePolymerProject-2" / "inference" / "prop_to_struct" / "oracle_best_of_k"
+    if not ours_root.exists():
+        ours_root = Path("/ocean/projects/cis260099p/smin1/thePolymerProject-2/inference/prop_to_struct/oracle_best_of_k")
     rows: list[dict] = []
     for k_dir in sorted(ours_root.glob("K*/")):
         if not k_dir.is_dir():
@@ -77,7 +80,9 @@ def load_gemini_status_row() -> dict:
         "model": "gemini-3.1-flash-lite-preview",
         "status": "evaluated",
         "K": int(summary.get("K", 4)),
+        # Keep summary source for status, but include results CSV for MAE extraction.
         "source": str(gem_summary_path.resolve()),
+        "results_csv": str((gem_summary_path.parent / "results.csv").resolve()),
         "n_targets_scored": int(summary.get("n_targets_scored", 0)),
         "n_targets_skipped_no_valid": int(summary.get("n_targets_skipped", 0)),
         "distance_mean": float(summary.get("distance_mean", np.nan)),
@@ -131,39 +136,51 @@ def main() -> None:
 
     mae_rows: list[dict] = []
     for _, row in status_df.iterrows():
-        source = row["source"]
-        if not str(source).endswith(".csv"):
+        source_csv = None
+        if "results_csv" in status_df.columns and isinstance(row.get("results_csv"), str):
+            if row.get("results_csv", "").endswith(".csv"):
+                source_csv = row["results_csv"]
+        if source_csv is None and isinstance(row.get("source"), str) and row.get("source", "").endswith(".csv"):
+            source_csv = row["source"]
+        if source_csv is None:
             continue
-        mae_rows.extend(property_rows_for_method(row["method"], int(row["K"]), source))
+        mae_rows.extend(property_rows_for_method(row["method"], int(row["K"]), source_csv))
     mae_df = pd.DataFrame(mae_rows).sort_values(["property", "method", "K"]).reset_index(drop=True)
     mae_df.to_csv(OUT_DIR / "backward_property_mae_by_k_v3_with_gemini.csv", index=False)
 
-    # Plot 1: distance metrics vs K (log2)
-    plt.figure(figsize=(10, 5))
-    for method, style in [
-        ("oracle_guided_search", {"label": "Oracle-guided (RF search)", "marker": "o"}),
-        ("ours_prop_to_struct", {"label": "Ours (prop-to-struct)", "marker": "s"}),
-        ("gemini_inverse", {"label": "Gemini inverse", "marker": "^"}),
-    ]:
-        sub = status_df[status_df["method"] == method].sort_values("K")
-        if sub.empty:
-            continue
-        plt.plot(sub["K"], sub["distance_mean"], linestyle="-", marker=style["marker"], label=f"{style['label']} mean")
-        plt.plot(sub["K"], sub["distance_median"], linestyle="--", marker=style["marker"], alpha=0.8, label=f"{style['label']} median")
-    plt.xscale("log", base=2)
-    plt.xlabel("K (best-of-K candidates)")
-    plt.ylabel("Distance (oracle error)")
-    plt.title("Backward Comparison (with Gemini): mean/median distance vs K")
-    plt.grid(True, which="both", alpha=0.3)
-    plt.legend(fontsize=8, ncol=2)
-    plt.tight_layout()
-    plt.savefig(OUT_DIR / "backward_metrics_k_log2_v3_with_gemini.png", dpi=180)
-    plt.close()
+    # Plot 1: split into 3 panels like v2 style
+    fig_m, axes_m = plt.subplots(1, 3, figsize=(15, 3.8))
+    panels = [
+        ("distance_mean", "Distance (mean) ↓"),
+        ("distance_median", "Distance (median) ↓"),
+        ("uniqueness", "Uniqueness ↑"),
+    ]
+    method_styles = [
+        ("oracle_guided_search", "Oracle-guided", "o"),
+        ("ours_prop_to_struct", "Ours", "s"),
+        ("gemini_inverse", "Gemini", "^"),
+    ]
+    for ax, (metric_col, ylab) in zip(axes_m, panels):
+        for method, label, marker in method_styles:
+            sub = status_df[status_df["method"] == method].sort_values("K")
+            if sub.empty:
+                continue
+            ax.plot(sub["K"], sub[metric_col], marker=marker, label=label)
+        ax.set_xscale("log", base=2)
+        ax.set_xlabel("K")
+        ax.set_ylabel(ylab)
+        ax.grid(True, which="both", alpha=0.3)
+    handles, labels = axes_m[0].get_legend_handles_labels()
+    if handles:
+        fig_m.legend(handles, labels, loc="upper center", ncol=3)
+    fig_m.tight_layout(rect=[0, 0, 1, 0.90])
+    fig_m.savefig(OUT_DIR / "backward_metrics_k_log2_v3_with_gemini.png", dpi=180)
+    plt.close(fig_m)
 
-    # Plot 2: per-property MAE vs K
+    # Plot 2: per-property MAE, single horizontal row like v2
     props = ["Tg", "FFV", "Tc", "Density", "Rg"]
-    fig, axes = plt.subplots(2, 3, figsize=(13, 7))
-    axes = axes.flatten()
+    fig, axes = plt.subplots(1, len(props), figsize=(20, 3.8), squeeze=False)
+    axes = axes[0]
     for i, prop in enumerate(props):
         ax = axes[i]
         sub = mae_df[mae_df["property"] == prop]
@@ -177,16 +194,15 @@ def main() -> None:
                 continue
             ax.plot(m["K"], m["mae"], marker=marker, label=label)
         ax.set_xscale("log", base=2)
-        ax.set_title(prop)
+        ax.set_title(prop, fontsize=10, pad=6)
         ax.set_xlabel("K")
-        ax.set_ylabel("MAE")
+        ax.set_ylabel("MAE ↓")
         ax.grid(True, which="both", alpha=0.3)
-    axes[-1].axis("off")
     handles, labels = axes[0].get_legend_handles_labels()
     if handles:
-        fig.legend(handles, labels, loc="upper center", ncol=3)
-    fig.suptitle("Backward Comparison (with Gemini): per-property MAE vs K", y=0.99)
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+        # Move legend down to avoid overlap with title (no extra canvas space).
+        fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.94), ncol=3)
+    fig.tight_layout(rect=[0, 0, 1, 0.88])
     fig.savefig(OUT_DIR / "backward_property_mae_k_log2_v3_with_gemini.png", dpi=180)
     plt.close(fig)
 

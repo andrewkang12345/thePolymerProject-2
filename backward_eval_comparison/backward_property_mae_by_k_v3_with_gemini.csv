@@ -1,4 +1,5 @@
 method,K,property,mae,n
+gemini_inverse,4,Density,0.0885988602236309,47
 oracle_guided_search,4,Density,0.1328503172566556,48
 oracle_guided_search,8,Density,0.11800971994114036,48
 oracle_guided_search,16,Density,0.1201625993394183,48
@@ -15,6 +16,7 @@ ours_prop_to_struct,64,Density,0.1068956136157145,48
 ours_prop_to_struct,128,Density,0.10507600374305844,48
 ours_prop_to_struct,256,Density,0.09823552575766947,48
 ours_prop_to_struct,512,Density,0.09508135174575731,48
+gemini_inverse,4,FFV,0.0160266485188199,22
 oracle_guided_search,4,FFV,0.02329784001880437,23
 oracle_guided_search,8,FFV,0.020926839201404753,23
 oracle_guided_search,16,FFV,0.023046781257379242,23
@@ -31,6 +33,7 @@ ours_prop_to_struct,64,FFV,0.023972997671820956,23
 ours_prop_to_struct,128,FFV,0.02016510032114899,23
 ours_prop_to_struct,256,FFV,0.01998010843514187,23
 ours_prop_to_struct,512,FFV,0.022593117948496732,23
+gemini_inverse,4,Rg,3.012426401434371,47
 oracle_guided_search,4,Rg,3.140820427865466,48
 oracle_guided_search,8,Rg,2.6103551791453325,48
 oracle_guided_search,16,Rg,2.37251015809303,48
@@ -47,6 +50,7 @@ ours_prop_to_struct,64,Rg,1.4733529671149383,48
 ours_prop_to_struct,128,Rg,1.393925080186268,48
 ours_prop_to_struct,256,Rg,1.224940905518803,48
 ours_prop_to_struct,512,Rg,1.075452221188297,48
+gemini_inverse,4,Tc,0.0669779169546792,42
 oracle_guided_search,4,Tc,0.07283871363985492,42
 oracle_guided_search,8,Tc,0.06846118168040735,42
 oracle_guided_search,16,Tc,0.0739561056768993,42
@@ -63,6 +67,7 @@ ours_prop_to_struct,64,Tc,0.09125557449704201,42
 ours_prop_to_struct,128,Tc,0.08628053926822561,42
 ours_prop_to_struct,256,Tc,0.08797966614745163,42
 ours_prop_to_struct,512,Tc,0.08004465849099121,42
+gemini_inverse,4,Tg,54.301514768553155,46
 oracle_guided_search,4,Tg,76.72948440004197,46
 oracle_guided_search,8,Tg,53.58319497008084,46
 oracle_guided_search,16,Tg,41.17863058503044,46
