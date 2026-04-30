@@ -1,0 +1,42 @@
+{
+  "out_dir": "opc_leakage_outputs_5m",
+  "key_mode": "raw+rdkit",
+  "opc": {
+    "train_csv": "OPC/train.csv",
+    "public_csv": "OPC/public.csv",
+    "private_csv": "OPC/private.csv",
+    "smiles_col": "SMILES",
+    "label_cols": [
+      "Tg",
+      "FFV",
+      "Tc",
+      "Density",
+      "Rg"
+    ]
+  },
+  "externals": [
+    {
+      "name": "polyone_subset_5M",
+      "path": "polyone/subset_5M",
+      "key_mode": "raw+rdkit"
+    },
+    {
+      "name": "unified_ml4polymers",
+      "path": "external/Unified_ML4Polymers/data/train/prompt-target.csv",
+      "smiles_col": "prompt",
+      "key_mode": "raw+rdkit"
+    },
+    {
+      "name": "pi1m",
+      "path": "external/PI1M/PI1M.csv",
+      "smiles_col": "SMILES",
+      "key_mode": "raw+rdkit"
+    }
+  ],
+  "split": {
+    "seed": 2026,
+    "oracle_train": 0.8,
+    "oracle_val": 0.1,
+    "eval": 0.1
+  }
+}

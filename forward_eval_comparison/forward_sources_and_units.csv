@@ -1,0 +1,8 @@
+method,property,source_path,declared_or_expected_unit,inferred_best_unit
+Gemini,Density,/ocean/projects/cis260099p/smin1/gemini/gemini_opc_forward_density48/results.csv,unknown,g_cm3
+Ours,Density,/ocean/projects/cis260099p/smin1/ours/opc_eval_latest5m_struct_to_prop_predictions.csv,g_cm3,g_cm3
+RF,Density,/ocean/projects/cis260099p/smin1/RF/rf_oracle/preds_opc_eval.csv,g_cm3,g_cm3
+Gemini,Tg,/ocean/projects/cis260099p/smin1/gemini/gemini_opc_forward_tg46/results.csv,unknown,F
+Ours,Tg,/ocean/projects/cis260099p/smin1/ours/opc_eval_latest5m_struct_to_prop_predictions.csv,K,K
+RF,Tg,/ocean/projects/cis260099p/smin1/RF/rf_oracle/preds_opc_eval.csv,C,C
+polyNC,Tg,/ocean/projects/cis260099p/smin1/opc_leakage_outputs_5m/opc_eval_tgnonnull_polync_tg_pred.csv,C,C

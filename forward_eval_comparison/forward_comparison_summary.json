@@ -1,0 +1,129 @@
+{
+  "dataset": "/ocean/projects/cis260099p/smin1/opc_leakage_outputs_5m/opc_eval.csv",
+  "target_units": {
+    "Tg": "C",
+    "Density": "g_cm3"
+  },
+  "methods": [
+    "RF",
+    "polyNC",
+    "Ours",
+    "Gemini"
+  ],
+  "sources_and_units": [
+    {
+      "method": "Gemini",
+      "property": "Density",
+      "source_path": "/ocean/projects/cis260099p/smin1/gemini/gemini_opc_forward_density48/results.csv",
+      "declared_or_expected_unit": "unknown",
+      "inferred_best_unit": "g_cm3"
+    },
+    {
+      "method": "Ours",
+      "property": "Density",
+      "source_path": "/ocean/projects/cis260099p/smin1/ours/opc_eval_latest5m_struct_to_prop_predictions.csv",
+      "declared_or_expected_unit": "g_cm3",
+      "inferred_best_unit": "g_cm3"
+    },
+    {
+      "method": "RF",
+      "property": "Density",
+      "source_path": "/ocean/projects/cis260099p/smin1/RF/rf_oracle/preds_opc_eval.csv",
+      "declared_or_expected_unit": "g_cm3",
+      "inferred_best_unit": "g_cm3"
+    },
+    {
+      "method": "Gemini",
+      "property": "Tg",
+      "source_path": "/ocean/projects/cis260099p/smin1/gemini/gemini_opc_forward_tg46/results.csv",
+      "declared_or_expected_unit": "unknown",
+      "inferred_best_unit": "F"
+    },
+    {
+      "method": "Ours",
+      "property": "Tg",
+      "source_path": "/ocean/projects/cis260099p/smin1/ours/opc_eval_latest5m_struct_to_prop_predictions.csv",
+      "declared_or_expected_unit": "K",
+      "inferred_best_unit": "K"
+    },
+    {
+      "method": "RF",
+      "property": "Tg",
+      "source_path": "/ocean/projects/cis260099p/smin1/RF/rf_oracle/preds_opc_eval.csv",
+      "declared_or_expected_unit": "C",
+      "inferred_best_unit": "C"
+    },
+    {
+      "method": "polyNC",
+      "property": "Tg",
+      "source_path": "/ocean/projects/cis260099p/smin1/opc_leakage_outputs_5m/opc_eval_tgnonnull_polync_tg_pred.csv",
+      "declared_or_expected_unit": "C",
+      "inferred_best_unit": "C"
+    }
+  ],
+  "metrics": [
+    {
+      "method": "Gemini",
+      "property": "Density",
+      "mae": 0.10401394008333335,
+      "rmse": 0.11966979208536352,
+      "r2": 0.15529131800500118,
+      "corr": 0.9071567229853138,
+      "n": 48
+    },
+    {
+      "method": "Ours",
+      "property": "Density",
+      "mae": 0.26532427182878465,
+      "rmse": 0.28682200584717593,
+      "r2": -3.8524695886197247,
+      "corr": 0.43743721122764206,
+      "n": 48
+    },
+    {
+      "method": "RF",
+      "property": "Density",
+      "mae": 0.054670075068919056,
+      "rmse": 0.08545876032064761,
+      "r2": 0.5692244336236723,
+      "corr": 0.773424514089238,
+      "n": 48
+    },
+    {
+      "method": "Gemini",
+      "property": "Tg",
+      "mae": 87.70125249820774,
+      "rmse": 102.40178227407105,
+      "r2": 0.18087932073380764,
+      "corr": 0.6263730942387316,
+      "n": 46
+    },
+    {
+      "method": "Ours",
+      "property": "Tg",
+      "mae": 71.18946959827058,
+      "rmse": 88.32842240367077,
+      "r2": 0.3905559986866596,
+      "corr": 0.6459554846644234,
+      "n": 46
+    },
+    {
+      "method": "RF",
+      "property": "Tg",
+      "mae": 66.6190303194267,
+      "rmse": 79.23129248816326,
+      "r2": 0.5096272366093678,
+      "corr": 0.7246295021395488,
+      "n": 46
+    },
+    {
+      "method": "polyNC",
+      "property": "Tg",
+      "mae": 70.65318113256524,
+      "rmse": 96.49670105344995,
+      "r2": 0.2726259687345859,
+      "corr": 0.621610742350762,
+      "n": 46
+    }
+  ]
+}

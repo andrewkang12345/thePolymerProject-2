@@ -1,0 +1,173 @@
+{
+  "key_mode": "raw+rdkit",
+  "rdkit_available": true,
+  "opc_train_path": "OPC/train.csv",
+  "opc_rows_total": 7973,
+  "opc_rows_filtered": 7279,
+  "opc_smiles_col": "SMILES",
+  "opc_key_stats": {
+    "key_mode": "raw+rdkit",
+    "rows_total": 7973,
+    "raw_keys": 7973,
+    "canon_keys_nonnull": 7973,
+    "rdkit_available": true
+  },
+  "label_cols": [
+    "Tg",
+    "FFV",
+    "Tc",
+    "Density",
+    "Rg"
+  ],
+  "split": {
+    "seed": 2026,
+    "oracle_train": 0.8,
+    "oracle_val": 0.1,
+    "eval": 0.1
+  },
+  "externals": {
+    "polyone_subset_5M": {
+      "name": "polyone_subset_5M",
+      "path": "polyone/subset_5M",
+      "key_mode": "raw+rdkit",
+      "strings_seen": 5000000,
+      "raw_keys_added": 5000000,
+      "canon_keys_added": 5000000,
+      "canon_fail_or_unparseable": 0,
+      "keys_total": 10000000,
+      "elapsed_sec_load": 2720.884
+    },
+    "unified_ml4polymers": {
+      "name": "unified_ml4polymers",
+      "path": "external/Unified_ML4Polymers/data/train/prompt-target.csv",
+      "key_mode": "raw+rdkit",
+      "strings_seen": 20650,
+      "raw_keys_added": 20650,
+      "canon_keys_added": 20650,
+      "canon_fail_or_unparseable": 0,
+      "keys_total": 19614,
+      "elapsed_sec_load": 7.245
+    },
+    "pi1m": {
+      "name": "pi1m",
+      "path": "external/PI1M/PI1M.csv",
+      "key_mode": "raw+rdkit",
+      "strings_seen": 995799,
+      "raw_keys_added": 995799,
+      "canon_keys_added": 988775,
+      "canon_fail_or_unparseable": 7024,
+      "keys_total": 1007298,
+      "elapsed_sec_load": 278.337
+    }
+  },
+  "overlaps_vs_externals": {
+    "polyone_subset_5M": {
+      "overlap_rows": 274
+    },
+    "unified_ml4polymers": {
+      "overlap_rows": 255
+    },
+    "pi1m": {
+      "overlap_rows": 214
+    }
+  },
+  "opc_public_overlap_only": {
+    "path": "OPC/public.csv",
+    "rows_total": 295,
+    "smiles_col": "SMILES",
+    "rows_with_overlap": 111,
+    "key_stats": {
+      "key_mode": "raw+rdkit",
+      "rows_total": 295,
+      "raw_keys": 295,
+      "canon_keys_nonnull": 295,
+      "rdkit_available": true
+    },
+    "overlaps_vs_externals": {
+      "polyone_subset_5M": {
+        "overlap_rows": 2
+      },
+      "unified_ml4polymers": {
+        "overlap_rows": 6
+      },
+      "pi1m": {
+        "overlap_rows": 103
+      }
+    }
+  },
+  "opc_private_overlap_only": {
+    "path": "OPC/private.csv",
+    "rows_total": 3207,
+    "smiles_col": "SMILES",
+    "rows_with_overlap": 91,
+    "key_stats": {
+      "key_mode": "raw+rdkit",
+      "rows_total": 3207,
+      "raw_keys": 3207,
+      "canon_keys_nonnull": 3207,
+      "rdkit_available": true
+    },
+    "overlaps_vs_externals": {
+      "polyone_subset_5M": {
+        "overlap_rows": 35
+      },
+      "unified_ml4polymers": {
+        "overlap_rows": 17
+      },
+      "pi1m": {
+        "overlap_rows": 40
+      }
+    }
+  },
+  "split_row_counts": {
+    "oracle_train": 5823,
+    "oracle_val": 728,
+    "eval": 728
+  },
+  "split_label_counts": {
+    "oracle_train": {
+      "Tg": 363,
+      "FFV": 5201,
+      "Tc": 475,
+      "Density": 392,
+      "Rg": 391
+    },
+    "oracle_val": {
+      "Tg": 46,
+      "FFV": 649,
+      "Tc": 59,
+      "Density": 49,
+      "Rg": 49
+    },
+    "eval": {
+      "Tg": 46,
+      "FFV": 650,
+      "Tc": 58,
+      "Density": 48,
+      "Rg": 48
+    }
+  },
+  "post_filter_verification": {
+    "rows_checked": 7279,
+    "rows_with_any_overlap": 0,
+    "per_external_overlap_rows": {
+      "polyone_subset_5M": 0,
+      "unified_ml4polymers": 0,
+      "pi1m": 0
+    },
+    "pass": true,
+    "key_stats": {
+      "key_mode": "raw+rdkit",
+      "rows_total": 7279,
+      "raw_keys": 7279,
+      "canon_keys_nonnull": 7279,
+      "rdkit_available": true
+    },
+    "elapsed_sec": 18.396
+  },
+  "split_disjoint_check": {
+    "sum_split_rows": 7279,
+    "filtered_rows": 7279,
+    "pass": true
+  }
+}
