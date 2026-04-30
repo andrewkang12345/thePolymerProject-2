@@ -1,5 +1,5 @@
 {
-  "checkpoint": "/mnt/data/poly_any2any/shared/outputs/train/polyany2any_shared_polyone5m_cached_dualinput_epoch2_ddp_4gpu_bs128/best.pt",
+  "checkpoint": "/mnt/data/poly_any2any/shared/outputs/ablation_crosstask/D_t5pretrain/best.pt",
   "device": "cuda:0",
   "input_csv": "/mnt/data/poly_any2any/inference/struct_to_prop/opc_eval.csv",
   "output_jsonl": "/mnt/data/poly_any2any/inference/prop_to_struct/opc_eval_latest5m_prop_to_struct_generations.jsonl",
@@ -138,12 +138,13 @@
     508,
     512
   ],
-  "samples_per_row": 1,
-  "deterministic": true,
+  "samples_per_row": 512,
+  "deterministic": false,
   "sampling": {
     "do_sample": true,
     "temperature": 0.9,
     "top_p": 0.9,
     "top_k": 0
-  }
+  },
+  "num_shards": 4
 }

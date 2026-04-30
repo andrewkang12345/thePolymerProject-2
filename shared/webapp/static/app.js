@@ -245,7 +245,7 @@ function renderSummary(data) {
       const div = document.createElement("div");
       div.className = "result-item";
       const units = item.units ? ` ${item.units}` : "";
-      div.textContent = `${item.property_name}: ${item.value?.toPrecision?.(6) ?? item.value}${units} scaled=${item.scaled_value}`;
+      div.textContent = `${item.property_name}: ${item.value?.toPrecision?.(6) ?? item.value}${units} (scaled=${item.scaled_value})`;
       summary.appendChild(div);
     });
   }

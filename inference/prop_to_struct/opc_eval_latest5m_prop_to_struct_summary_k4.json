@@ -1,6 +1,10 @@
 {
   "source_jsonl": "/mnt/data/poly_any2any/inference/prop_to_struct/opc_eval_latest5m_prop_to_struct_generations.jsonl",
   "source_csv": "/mnt/data/poly_any2any/inference/prop_to_struct/opc_eval_latest5m_prop_to_struct_generations.csv",
+  "source_checkpoint": "/mnt/data/poly_any2any/shared/outputs/ablation_crosstask/D_t5pretrain/best.pt",
+  "source_num_shards": 4,
+  "source_samples_per_row": 512,
+  "source_deterministic": false,
   "output_jsonl": "/mnt/data/poly_any2any/inference/prop_to_struct/opc_eval_latest5m_prop_to_struct_generations_k4.jsonl",
   "output_csv": "/mnt/data/poly_any2any/inference/prop_to_struct/opc_eval_latest5m_prop_to_struct_generations_k4.csv",
   "num_completed_rows": 92,

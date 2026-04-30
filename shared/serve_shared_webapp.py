@@ -4,13 +4,17 @@ from __future__ import annotations
 import math
 import os
 import sys
+import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
+import qrcode
+import qrcode.image.svg
 import selfies as sf
 import torch
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from rdkit import Chem
@@ -33,6 +37,8 @@ from shared_model import SharedPolyAny2AnyModel
 
 
 STATIC_DIR = SHARED / "webapp" / "static"
+RUNTIME_DIR = SHARED / "runtime"
+PUBLIC_URL_STATUS = RUNTIME_DIR / "quick_tunnel.json"
 WEBAPP_CHECKPOINT = SHARED / "outputs" / "train" / "poly_any2any_webapp_latest.pt"
 DEFAULT_CHECKPOINT = SHARED / "outputs" / "train" / "polyany2any_shared_polyone5m_no_reptranslate_from_p1m_ddp_4gpu" / "best.pt"
 FALLBACK_CHECKPOINTS = [
@@ -97,7 +103,7 @@ def _splice_spans(token_ids: list[int], tokenizer) -> str:
             current = 1
         elif tid == SENTINEL_ID_2:
             current = 2
-        elif tid in (SEP_ID, CLS_ID, PAD_ID):
+        elif tid in (SEP_ID, CLS_ID, PAD_ID, AT_TOKEN_ID):
             continue
         elif tid >= EXTRA_ID_0:
             # any other sentinel -> stop (malformed)
@@ -174,6 +180,26 @@ def _resolve_local_device() -> torch.device:
     if requested:
         return torch.device(requested)
     return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+
+
+def _read_public_url_status() -> dict[str, Any]:
+    if not PUBLIC_URL_STATUS.exists():
+        return {"public_url": None, "active": False}
+    try:
+        data = json.loads(PUBLIC_URL_STATUS.read_text(encoding="utf-8"))
+    except Exception:
+        return {"public_url": None, "active": False}
+    if not isinstance(data, dict):
+        return {"public_url": None, "active": False}
+    return data
+
+
+def _public_url_or_503() -> str:
+    status = _read_public_url_status()
+    url = status.get("public_url")
+    if not isinstance(url, str) or not url:
+        raise HTTPException(status_code=503, detail="No active public tunnel URL is available.")
+    return url
 
 
 def _inverse_scaled_numeric(value: str | float | None) -> float | None:
@@ -688,7 +714,9 @@ class LocalModelService:
         task = self._task_for_request(request)
         assert self.model.path_a is not None
         with torch.inference_mode():
-            if getattr(self, "uses_uncertainty_head", False):
+            if request.task_type in {"PROP_TO_STRUCT", "PARTIAL_TO_STRUCT", "CONSTRAINED_DESIGN"}:
+                raw_output = self._generate_t5_aware(task, request)
+            elif getattr(self, "uses_uncertainty_head", False):
                 raw_output = self._generate_t5_aware(task, request)
             else:
                 raw_output = self.model.path_a.generate_texts([task])[0]
@@ -846,6 +874,23 @@ def create_app(checkpoint_path: Path | str | None = None) -> FastAPI:
             if item["id"] == model_id:
                 return {"properties": item["property_options"]}
         raise HTTPException(status_code=404, detail=f"Unknown model: {model_id}")
+
+    @app.get("/api/public-url")
+    def public_url() -> dict[str, Any]:
+        status = _read_public_url_status()
+        return {
+            "public_url": status.get("public_url"),
+            "active": bool(status.get("active")),
+            "updated_at": status.get("updated_at"),
+            "target_url": status.get("target_url"),
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    @app.get("/api/public-url-qr.svg")
+    def public_url_qr() -> Response:
+        url = _public_url_or_503()
+        image = qrcode.make(url, image_factory=qrcode.image.svg.SvgImage, box_size=8, border=2)
+        return Response(content=image.to_string(), media_type="image/svg+xml")
 
     @app.post("/api/predict", response_model=PredictResponse)
     def predict(request: PredictRequest) -> PredictResponse:

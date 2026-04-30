@@ -8,7 +8,7 @@ User=ec2-user
 Group=ec2-user
 WorkingDirectory=/mnt/data/poly_any2any
 Environment=POLY_ANY2ANY_DEVICE=cpu
-Environment=POLY_ANY2ANY_CHECKPOINT=/mnt/data/poly_any2any/shared/outputs/train/poly_any2any_webapp_latest.pt
+Environment=POLY_ANY2ANY_CHECKPOINT=/mnt/data/poly_any2any/shared/outputs/ablation_crosstask/D_t5pretrain/best.pt
 Environment=PORT=7860
 ExecStart=/opt/pytorch/bin/python3 /mnt/data/poly_any2any/shared/serve_shared_webapp.py
 Restart=always
